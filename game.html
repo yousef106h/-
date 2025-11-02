@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> اختبار الروابط </title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Inter لدعم جيد للغة العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Cairo:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        /* أيقونة تحذير بسيطة بـ CSS */
+        .warning-icon {
+            width: 80px;
+            height: 80px;
+            border: 5px solid #f87171; /* red-400 */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            font-weight: bold;
+            color: #f87171; /* red-400 */
+            margin-bottom: 20px;
+        }
+        
+        /* أيقونة فوز بسيطة بـ CSS */
+        .win-icon {
+            width: 80px;
+            height: 80px;
+            border: 5px solid #34d399; /* green-400 */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            font-weight: bold;
+            color: #34d399; /* green-400 */
+            margin-bottom: 20px;
+        }
+        
+        /* تأثير "تسرب البيانات" الوهمي */
+        .data-leak {
+            font-family: 'Courier New', Courier, monospace;
+            color: #fca5a5; /* red-300 */
+            background: #450a0a; /* red-900 */
+            padding: 10px;
+            border-radius: 5px;
+            white-space: pre;
+            text-align: left;
+            direction: ltr;
+            overflow: hidden;
+            border: 1px solid #7f1d1d; /* red-800 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="game-container" class="w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 sm:p-8 transition-all duration-300">
+
+        <!-- واجهة اللعبة الرئيسية -->
+        <div id="game-view">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center mb-2 text-blue-600 dark:text-blue-400">لعبة أمن الروابط</h1>
+            <p class="text-center text-gray-600 dark:text-gray-300 mb-6">هل يمكنك اكتشاف الروابط الخطرة؟</p>
+
+            <!-- شريط الصحة -->
+            <div class="mb-4">
+                <span class="text-sm font-medium">مستوى الأمان (الصحة):</span>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4 mt-1">
+                    <div id="health-bar" class="bg-green-500 h-4 rounded-full text-xs text-white text-center transition-all duration-500" style="width: 100%;">100%</div>
+                </div>
+            </div>
+
+            <!-- منطقة الرسالة -->
+            <div id="message-area" class="bg-gray-50 dark:bg-gray-700 p-4 sm:p-6 rounded-lg shadow-inner mb-6 min-h-[200px]">
+                <div class="mb-3">
+                    <span class="font-bold text-sm text-gray-500 dark:text-gray-400">من:</span>
+                    <span id="sender" class="font-bold text-lg"></span>
+                </div>
+                <div class="mb-4">
+                    <span class="font-bold text-sm text-gray-500 dark:text-gray-400">الموضوع:</span>
+                    <p id="subject" class="text-md mt-1"></p>
+                </div>
+                <div class="bg-blue-50 dark:bg-gray-600 p-3 rounded-md break-all">
+                    <span class="font-bold text-sm text-gray-500 dark:text-gray-300">الرابط المرفق:</span>
+                    <p id="link-text" class="text-blue-700 dark:text-blue-300 font-mono text-sm mt-1"></p>
+                </div>
+            </div>
+
+            <!-- أزرار الاختيار -->
+            <div class="grid grid-cols-2 gap-4">
+                <button id="delete-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-105">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                    حذف الرسالة (غير آمن)
+                </button>
+                <button id="open-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-105">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                    فتح الرابط (آمن)
+                </button>
+            </div>
+            
+            <!-- منطقة التغذية الراجعة -->
+            <div id="feedback-area" class="mt-4 text-center text-sm font-medium p-3 rounded-lg hidden"></div>
+        </div>
+
+        <!-- واجهة الخسارة (انفجار المعلومات) -->
+        <div id="explosion-view" class="hidden text-center">
+            <div class="flex justify-center">
+                <div class="warning-icon">!</div>
+            </div>
+            <h2 class="text-3xl font-bold text-red-500 mb-4">تم الاختراق!</h2>
+            <p class="text-lg text-gray-700 dark:text-gray-200 mb-4">لقد فتحت رابطاً ضاراً تسبب في "انفجار" وتسريب معلوماتك!</p>
+            
+            <div class="data-leak mb-4">
+                &gt; بدء تسريب البيانات...<br>
+                &gt; ... تم العثور على: 512 ملف شخصي<br>
+                &gt; ... تم العثور على: كلمات المرور (3)<br>
+                &gt; ... تم العثور على: بطاقات بنكية (1)<br>
+                &gt; تسريب: user.email = "you*****@email.com"<br>
+                &gt; تسريب: user.pass = "************"<br>
+                &gt; تسريب: bank.card = "4122 **** **** 9876"<br>
+                &gt; اكتمل الاختراق.
+            </div>
+
+            <p class="text-md bg-red-100 dark:bg-red-900 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-200 p-3 rounded-lg mb-6" id="explosion-reason"></p>
+            
+            <button id="restart-btn-lose" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-300">
+                إعادة اللعب والمحاولة مجدداً
+            </button>
+        </div>
+        
+        <!-- واجهة الفوز -->
+        <div id="win-view" class="hidden text-center">
+            <div class="flex justify-center">
+                <div class="win-icon">✓</div>
+            </div>
+            <h2 class="text-3xl font-bold text-green-500 mb-4">تهانينا! أنت آمن!</h2>
+            <p class="text-lg text-gray-700 dark:text-gray-200 mb-4">لقد نجحت في التعرف على جميع الروابط الخطرة وتجنبتها.</p>
+            <p class="text-xl mb-6">نتيجتك النهائية: <span id="final-score" class="font-bold"></span></p>
+            
+            <button id="restart-btn-win" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-300">
+                اللعب مرة أخرى
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // قاعدة بيانات الرسائل
+        const messages = [
+            {
+                sender: "البنك الأهلي",
+                subject: "تحذير أمني عاجل! تم تقييد حسابك.",
+                linkText: "www.bank-ahlly-secure.com/login",
+                isSafe: false,
+                reason: "خطر! هذا 'اصطياد' (Phishing). البنوك الحقيقية لا تطلب منك 'تأكيد الحساب' عبر رابط. لاحظ الخطأ الإملائي ('Ahlly') واسم النطاق الغريب."
+            },
+            {
+                sender: "جائزة اليانصيب",
+                subject: "مبروك! لقد فزت بـ 1,000,000 دولار!",
+                linkText: "www.free-money-win.xyz/claim",
+                isSafe: false,
+                reason: "خطر! إذا بدا العرض أفضل من أن يكون حقيقياً، فهو كذلك غالباً. نطاقات '.xyz' تستخدم كثيراً في الاحتيال."
+            },
+            {
+                sender: "زميلك في العمل (أحمد)",
+                subject: "مستندات الاجتماع العاجلة",
+                linkText: "drive.google.com/file/d/1a2b3c...",
+                isSafe: true,
+                reason: "آمن! هذا رابط 'جوجل درايف' قياسي من زميل عمل تعرفه. يبدو الرابط شرعياً."
+            },
+            {
+                sender: "خدمة التوصيل (Aramex)",
+                subject: "فشل توصيل شحنتك. يرجى تحديث عنوانك.",
+                linkText: "bit.ly/track-pkg-9182",
+                isSafe: false,
+                reason: "خطر! كن حذراً جداً من الروابط المختصرة (bit.ly) خاصة إذا لم تكن تتوقع شحنة. المحتالون يستخدمونها لإخفاء الرابط الحقيقي."
+            },
+            {
+                sender: "إدارة المدرسة",
+                subject: "تذكير: اجتماع أولياء الأمور يوم الخميس",
+                linkText: "www.ourschool.edu.sa/portal/events",
+                isSafe: true,
+                reason: "آمن! الرابط واضح ويستخدم نطاقاً تعليمياً رسمياً '.edu.sa'. هذا رابط موثوق من جهة معروفة."
+            },
+            {
+                sender: "Facebook",
+                subject: "تم اكتشاف محاولة تسجيل دخول غريبة",
+                linkText: "www.facebook-support.info/security",
+                isSafe: false,
+                reason: "خطر! هذا ليس نطاق فيسبوك الرسمي (facebook.com). المحتالون ينشئون مواقع شبيهة لسرقة كلمة مرورك. لا تضغط عليه أبداً."
+            }
+        ];
+
+        // عناصر الواجهة
+        const gameView = document.getElementById('game-view');
+        const explosionView = document.getElementById('explosion-view');
+        const winView = document.getElementById('win-view');
+        
+        const senderEl = document.getElementById('sender');
+        const subjectEl = document.getElementById('subject');
+        const linkTextEl = document.getElementById('link-text');
+        
+        const healthBarEl = document.getElementById('health-bar');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        
+        const openBtn = document.getElementById('open-btn');
+        const deleteBtn = document.getElementById('delete-btn');
+        
+        const explosionReasonEl = document.getElementById('explosion-reason');
+        const finalScoreEl = document.getElementById('final-score');
+        
+        const restartBtns = [document.getElementById('restart-btn-lose'), document.getElementById('restart-btn-win')];
+
+        // متغيرات حالة اللعبة
+        let currentMessageIndex = 0;
+        let health = 100;
+        let score = 0;
+
+        // تحميل الرسالة
+        function loadMessage(index) {
+            if (index >= messages.length) {
+                showWinScreen();
+                return;
+            }
+            const msg = messages[index];
+            senderEl.textContent = msg.sender;
+            subjectEl.textContent = msg.subject;
+            linkTextEl.textContent = msg.linkText;
+            
+            // إعادة تفعيل الأزرار وإخفاء التغذية الراجعة
+            feedbackAreaEl.classList.add('hidden');
+            openBtn.disabled = false;
+            deleteBtn.disabled = false;
+            openBtn.classList.remove('opacity-50');
+            deleteBtn.classList.remove('opacity-50');
+        }
+
+        // التعامل مع اختيار اللاعب
+        function handleChoice(choice) {
+            // تعطيل الأزرار مؤقتاً
+            openBtn.disabled = true;
+            deleteBtn.disabled = true;
+            openBtn.classList.add('opacity-50');
+            deleteBtn.classList.add('opacity-50');
+
+            const msg = messages[currentMessageIndex];
+            let isCorrect = false;
+
+            if (choice === 'open') {
+                if (msg.isSafe) {
+                    isCorrect = true;
+                } else {
+                    // خطأ فادح! افتح رابطاً ضاراً
+                    health -= 50; // ضرر كبير
+                    updateHealth();
+                    showFeedback(msg.reason, false);
+                    // التحقق من الخسارة
+                    if (health <= 0) {
+                        setTimeout(() => showExplosion(msg.reason), 1500); // انتظر قليلاً ثم أظهر الانفجار
+                        return;
+                    }
+                }
+            } else if (choice === 'delete') {
+                if (!msg.isSafe) {
+                    isCorrect = true;
+                } else {
+                    // خطأ بسيط (حذف رسالة آمنة)
+                    isCorrect = false; // يعتبر صحيحاً من ناحية الأمان، لكنه ليس القرار الأمثل
+                    health -= 10; // ضرر بسيط
+                    updateHealth();
+                    showFeedback("هذه الرسالة كانت آمنة، لكن من الأفضل الحذر الزائد بدلاً من المخاطرة!", true); // لا يزال يعتبر "آمناً"
+                }
+            }
+            
+            if(isCorrect) {
+                score += 10;
+                showFeedback(msg.reason, true);
+            }
+
+            // الانتقال للرسالة التالية بعد ثانية
+            currentMessageIndex++;
+            setTimeout(() => loadMessage(currentMessageIndex), 2500); // وقت أطول لقراءة السبب
+        }
+        
+        // إظهار التغذية الراجعة
+        function showFeedback(reason, isSafe) {
+            feedbackAreaEl.textContent = reason;
+            feedbackAreaEl.classList.remove('hidden');
+            if (isSafe) {
+                feedbackAreaEl.classList.remove('bg-red-100', 'text-red-700', 'dark:bg-red-900', 'dark:text-red-200');
+                feedbackAreaEl.classList.add('bg-green-100', 'text-green-700', 'dark:bg-green-900', 'dark:text-green-200');
+            } else {
+                feedbackAreaEl.classList.remove('bg-green-100', 'text-green-700', 'dark:bg-green-900', 'dark:text-green-200');
+                feedbackAreaEl.classList.add('bg-red-100', 'text-red-700', 'dark:bg-red-900', 'dark:text-red-200');
+            }
+        }
+
+        // تحديث شريط الصحة
+        function updateHealth() {
+            if (health < 0) health = 0;
+            healthBarEl.style.width = health + '%';
+            healthBarEl.textContent = health + '%';
+            
+            healthBarEl.classList.remove('bg-green-500', 'bg-yellow-500', 'bg-red-500');
+            if (health > 60) {
+                healthBarEl.classList.add('bg-green-500');
+            } else if (health > 30) {
+                healthBarEl.classList.add('bg-yellow-500');
+            } else {
+                healthBarEl.classList.add('bg-red-500');
+            }
+        }
+
+        // إظهار شاشة الانفجار (الخسارة)
+        function showExplosion(reason) {
+            explosionReasonEl.textContent = "السبب: " + reason;
+            gameView.classList.add('hidden');
+            winView.classList.add('hidden');
+            explosionView.classList.remove('hidden');
+        }
+        
+        // إظهار شاشة الفوز
+        function showWinScreen() {
+            finalScoreEl.textContent = score + " نقطة (الصحة المتبقية: " + health + "%)";
+            gameView.classList.add('hidden');
+            explosionView.classList.add('hidden');
+            winView.classList.remove('hidden');
+        }
+
+        // إعادة تشغيل اللعبة
+        function restartGame() {
+            currentMessageIndex = 0;
+            health = 100;
+            score = 0;
+            updateHealth();
+            
+            winView.classList.add('hidden');
+            explosionView.classList.add('hidden');
+            gameView.classList.remove('hidden');
+            
+            loadMessage(currentMessageIndex);
+        }
+
+        // ربط الأحداث
+        openBtn.addEventListener('click', () => handleChoice('open'));
+        deleteBtn.addEventListener('click', () => handleChoice('delete'));
+        restartBtns.forEach(btn => btn.addEventListener('click', restartGame));
+
+        // بدء اللعبة عند تحميل الصفحة
+        loadMessage(currentMessageIndex);
+
+    </script>
+</body>
+</html>
